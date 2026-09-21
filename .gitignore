@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Editor / OS cruft
+*~
+*.swp
+*.bak
+Thumbs.db
+
+# Env / secrets
+.env
+.env.*
+*.pem
+*.key
