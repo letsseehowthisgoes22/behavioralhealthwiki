@@ -11,6 +11,7 @@
     <meta property="og:url" content="https://behavioralhealthwiki.com/">
     <meta name="twitter:card" content="summary">
     <link rel="canonical" href="https://behavioralhealthwiki.com/">
+    <link rel="describedby" href="/llms.txt">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;display=swap" rel="stylesheet">
@@ -18,20 +19,31 @@
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Behavioral Health Wiki",
-        "url": "https://behavioralhealthwiki.com",
-        "description": "Evidence-based reference for addiction medicine and behavioral health."
+        "@graph": [
+            {
+                "@id": "https://behavioralhealthwiki.com/#publisher",
+                "@type": "Organization",
+                "name": "Behavioral Health Wiki",
+                "url": "https://behavioralhealthwiki.com/",
+                "description": "Reference publication on addiction medicine and behavioral health."
+            },
+            {
+                "@id": "https://behavioralhealthwiki.com/#website",
+                "@type": "WebSite",
+                "name": "Behavioral Health Wiki",
+                "url": "https://behavioralhealthwiki.com/",
+                "inLanguage": "en-US",
+                "publisher": {"@id": "https://behavioralhealthwiki.com/#publisher"}
+            }
+        ]
     }
     </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
             <div class="masthead-row">
-                <div class="masthead-title"><a href="/index.html">Behavioral Health Wiki</a></div>
+                <div class="masthead-title"><a href="/">Behavioral Health Wiki</a></div>
                 <div class="masthead-right">
                     <div class="masthead-sub">Evidence-Based Reference</div>
                     <a href="/treatment-programs.html" class="btn-treatment">Treatment Programs &rarr;</a>
@@ -40,7 +52,7 @@
             <nav>
                 <ul>
                     <li class="nav-dropdown">
-                        <a href="/index.html">Home</a>
+                        <a href="/">Home</a>
                         <ul class="dropdown-menu">
                             <li><a href="/about.html">About</a></li>
                             <li><a href="/dictionary/">Dictionary</a></li>
@@ -146,7 +158,7 @@
             </div>
             <div class="footer-links">
                 <ul>
-                    <li><a href="/index.html">Home</a></li>
+                    <li><a href="/">Home</a></li>
                     <li><a href="/conditions/">Conditions</a></li>
                     <li><a href="/about.html">About</a></li>
                     <li><a href="/privacy-law.html">Privacy</a></li>
