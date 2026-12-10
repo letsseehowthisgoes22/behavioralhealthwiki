@@ -871,6 +871,36 @@ strong { color: var(--obsidian); }
 
 .tc-cards > .tc-card { display: block; }
 
+.tc-coast-profile__heading {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.tc-coast-profile .tc-coast-profile__heading h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tc-coast-profile__logo {
+  display: block;
+  width: 100%;
+  max-width: 8rem;
+  height: auto;
+  padding: 0.4rem;
+  background: var(--white);
+}
+
+@media (max-width: 480px) {
+  .tc-coast-profile__heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
 .tc-logo {
   width: 48px;
   height: 48px;
