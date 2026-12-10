@@ -141,20 +141,20 @@ a:visited { color: var(--link-visited); }
   gap: 1rem;
 }
 
-nav {
+.site-header nav {
   margin-top: 0.45rem;
   padding: 0.4rem 0;
   border-top: 1px solid rgba(255,255,255,0.1);
 }
 
-nav > ul {
+.site-header nav > ul {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem;
 }
 
-nav a {
+.site-header nav a {
   color: rgba(255,255,255,0.78);
   font-size: 0.72rem;
   font-family: var(--font-ui);
@@ -165,8 +165,8 @@ nav a {
   white-space: nowrap;
 }
 
-nav a:visited { color: rgba(255,255,255,0.78); }
-nav a:hover {
+.site-header nav a:visited { color: rgba(255,255,255,0.78); }
+.site-header nav a:hover {
   background: rgba(255,255,255,0.12);
   color: var(--white);
   text-decoration: none;
@@ -236,6 +236,41 @@ main {
 }
 
 main.wide { max-width: var(--wide-width); }
+
+.breadcrumbs {
+  margin-bottom: 0.85rem;
+  color: var(--graphite);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.55rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.breadcrumbs li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbs li + li::before {
+  content: "";
+  flex: 0 0 0.29rem;
+  height: 0.29rem;
+  align-self: center;
+  border-top: 1px solid var(--graphite);
+  border-right: 1px solid var(--graphite);
+  transform: rotate(45deg);
+}
 
 /* ── Headings ───────────────────────────────────────────────────────── */
 h1 {
@@ -1078,8 +1113,8 @@ strong { color: var(--obsidian); }
   .masthead-right { gap: 0.6rem; }
   .masthead-sub { font-size: 0.6rem; }
   .btn-treatment { font-size: 0.65rem; padding: 0.3rem 0.7rem; }
-  nav > ul { gap: 0.08rem; }
-  nav a { padding: 0.22rem 0.4rem; font-size: 0.68rem; }
+  .site-header nav > ul { gap: 0.08rem; }
+  .site-header nav a { padding: 0.22rem 0.4rem; font-size: 0.68rem; }
   .nav-dropdown { position: static; }
   .dropdown-menu {
     position: static;
@@ -1149,7 +1184,7 @@ strong { color: var(--obsidian); }
 }
 
 @media (max-width: 480px) {
-  nav a { padding: 0.2rem 0.3rem; font-size: 0.62rem; }
+  .site-header nav a { padding: 0.2rem 0.3rem; font-size: 0.62rem; }
   .masthead-title { font-size: 1.15rem; }
   .btn-treatment { font-size: 0.6rem; padding: 0.25rem 0.6rem; }
   .state-card { padding: 0.7rem 0.8rem; }

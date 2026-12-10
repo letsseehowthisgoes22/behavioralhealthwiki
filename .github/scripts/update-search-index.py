@@ -1,8 +1,11 @@
-"""Build the public sitemap and llms.txt from the tracked HTML pages."""
+"""Build breadcrumbs, the public sitemap, and llms.txt from tracked HTML pages."""
 
 from dataclasses import dataclass
+from html import escape
 from html.parser import HTMLParser
+import json
 from pathlib import Path
+import re
 from subprocess import check_output
 from xml.etree import ElementTree
 
@@ -29,6 +32,29 @@ SECTIONS = {
     "dictionary": "Dictionary and key concepts",
 }
 
+BREADCRUMB_LABELS = {
+    "index.html": "Home",
+    "about.html": "About",
+    "treatment-programs.html": "Treatment Programs",
+    "advisors-fiduciaries/index.html": "Advisors & Fiduciaries",
+    "conditions/index.html": "Conditions",
+    "crisis-guides/index.html": "Crisis Guides",
+    "dictionary/index.html": "Dictionary",
+    "find-treatment/index.html": "Find Treatment",
+    "levels-of-care/index.html": "Levels of Care",
+    "medications-pharmacotherapy/index.html": "Medications & Pharmacotherapy",
+    "states/index.html": "States",
+}
+
+BREADCRUMB_DATA = re.compile(
+    r'^[ \t]*<script type="application/ld\+json" id="breadcrumb-structured-data">.*?</script>\n',
+    re.MULTILINE | re.DOTALL,
+)
+BREADCRUMB_NAV = re.compile(
+    r'^[ \t]*<nav class="breadcrumbs" aria-label="Breadcrumb">.*?</nav>\n',
+    re.MULTILINE | re.DOTALL,
+)
+
 
 class Metadata(HTMLParser):
     def __init__(self, html):
@@ -37,6 +63,8 @@ class Metadata(HTMLParser):
         self.description = ""
         self.title = ""
         self.in_title = False
+        self.heading = ""
+        self.in_heading = False
         self.excluded = False
         self.feed(html)
 
@@ -44,6 +72,8 @@ class Metadata(HTMLParser):
         attributes = dict(attrs)
         if tag == "title":
             self.in_title = True
+        if tag == "h1":
+            self.in_heading = True
         if tag == "link" and "canonical" in (attributes.get("rel") or "").lower().split():
             self.canonicals.append(attributes.get("href"))
         if tag == "meta":
@@ -59,18 +89,32 @@ class Metadata(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "title":
             self.in_title = False
+        if tag == "h1":
+            self.in_heading = False
 
     def handle_data(self, text):
         if self.in_title:
             self.title += text
+        if self.in_heading:
+            self.heading += text
 
 
 @dataclass(frozen=True)
 class Page:
+    path: Path
     url: str
     title: str
     description: str
     section: str
+    breadcrumb_label: str
+
+
+def breadcrumb_label(path, heading):
+    if path.name == "treatment-centers.html":
+        return "Treatment Centers"
+    if len(path.parts) == 3 and path.parts[0] == "states" and path.name == "index.html":
+        return heading.removeprefix("Behavioral Health in ")
+    return BREADCRUMB_LABELS.get(path.as_posix(), heading)
 
 
 def page_catalog():
@@ -101,8 +145,59 @@ def page_catalog():
             section = "state-treatment"
         if section not in SECTIONS:
             raise ValueError(f"No llms.txt section configured for {filename}")
-        pages.append(Page(url, title, description, section))
+        heading = " ".join(meta.heading.split()) or title
+        pages.append(Page(path, url, title, description, section, breadcrumb_label(path, heading)))
     return pages
+
+
+def add_breadcrumbs(html, trail):
+    html = BREADCRUMB_NAV.sub("", BREADCRUMB_DATA.sub("", html))
+    head_end = re.search(r"(?m)^[ \t]*</head>", html)
+    main_start = re.search(r"(?m)^([ \t]*)<main\b[^>]*>[ \t]*\n", html)
+    if not head_end or not main_start:
+        raise ValueError(f"Could not place breadcrumbs in {trail[-1].path}")
+
+    items = [
+        {"@type": "ListItem", "position": position, "name": page.breadcrumb_label, "item": page.url}
+        for position, page in enumerate(trail, start=1)
+    ]
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": items,
+    }
+    schema_json = json.dumps(schema, ensure_ascii=False, indent=4).replace("<", "\\u003c")
+    schema_body = "\n".join(f"    {line}" for line in schema_json.splitlines())
+    schema_block = f'    <script type="application/ld+json" id="breadcrumb-structured-data">\n{schema_body}\n    </script>\n'
+
+    indent = main_start[1] + "    "
+    lines = [f'{indent}<nav class="breadcrumbs" aria-label="Breadcrumb">', f"{indent}    <ol>"]
+    for page in trail[:-1]:
+        href = escape(page.url.removeprefix(SITE))
+        lines.append(f'{indent}        <li><a href="{href}">{escape(page.breadcrumb_label)}</a></li>')
+    lines.append(f'{indent}        <li aria-current="page">{escape(trail[-1].breadcrumb_label)}</li>')
+    lines.extend((f"{indent}    </ol>", f"{indent}</nav>"))
+    navigation = "\n".join(lines) + "\n"
+
+    return html[:head_end.start()] + schema_block + html[head_end.start():main_start.end()] + navigation + html[main_start.end():]
+
+
+def write_breadcrumbs(pages):
+    by_path = {page.path: page for page in pages}
+    changed = {}
+    for page in pages:
+        if page.path == Path("index.html"):
+            continue
+        ancestors = [parent / "index.html" for parent in reversed(page.path.parents)]
+        trail = [by_path[path] for path in ancestors if path in by_path and path != page.path] + [page]
+        path = ROOT / page.path
+        original = path.read_text(encoding="utf-8")
+        updated = add_breadcrumbs(original, trail)
+        if updated != original:
+            changed[path] = updated
+    for path, html in changed.items():
+        path.write_text(html, encoding="utf-8")
+    return len(changed)
 
 
 def write_sitemap(pages):
@@ -136,6 +231,8 @@ def write_llms(pages):
 
 if __name__ == "__main__":
     pages = page_catalog()
+    changed = write_breadcrumbs(pages)
     write_sitemap(pages)
     write_llms(pages)
+    print(f"Updated breadcrumbs on {changed} pages.")
     print(f"Updated sitemap.xml and llms.txt with {len(pages)} canonical pages.")

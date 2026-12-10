@@ -25,6 +25,32 @@
         "publisher": {"@type": "Organization", "name": "Behavioral Health Wiki"}
     }
     </script>
+    <script type="application/ld+json" id="breadcrumb-structured-data">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://behavioralhealthwiki.com/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Laws, Privacy & Safety",
+                "item": "https://behavioralhealthwiki.com/laws-privacy-safety/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Involuntary Commitment Laws: When and How They Apply",
+                "item": "https://behavioralhealthwiki.com/laws-privacy-safety/involuntary-commitment"
+            }
+        ]
+    }
+    </script>
 </head>
 <body>
     <header class="site-header">
@@ -78,6 +104,13 @@
     </header>
 
     <main>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a href="/laws-privacy-safety/">Laws, Privacy &amp; Safety</a></li>
+                <li aria-current="page">Involuntary Commitment Laws: When and How They Apply</li>
+            </ol>
+        </nav>
         <h1>Involuntary Commitment Laws: When and How They Apply</h1>
         <p class="page-info">From Behavioral Health Wiki, the evidence-based reference</p>
 

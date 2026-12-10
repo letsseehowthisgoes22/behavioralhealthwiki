@@ -25,6 +25,32 @@
         "publisher": {"@type": "Organization", "name": "Behavioral Health Wiki"}
     }
     </script>
+    <script type="application/ld+json" id="breadcrumb-structured-data">
+    {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://behavioralhealthwiki.com/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Insurance, Costs & Rights",
+                "item": "https://behavioralhealthwiki.com/insurance-costs-rights/"
+            },
+            {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "Understanding Your Explanation of Benefits (EOB) for Treatment",
+                "item": "https://behavioralhealthwiki.com/insurance-costs-rights/explanation-of-benefits"
+            }
+        ]
+    }
+    </script>
 </head>
 <body>
     <header class="site-header">
@@ -78,6 +104,13 @@
     </header>
 
     <main>
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="/">Home</a></li>
+                <li><a href="/insurance-costs-rights/">Insurance, Costs &amp; Rights</a></li>
+                <li aria-current="page">Understanding Your Explanation of Benefits (EOB) for Treatment</li>
+            </ol>
+        </nav>
         <h1>Understanding Your Explanation of Benefits (EOB) for Treatment</h1>
         <p class="page-info">From Behavioral Health Wiki, the evidence-based reference</p>
 
