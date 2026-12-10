@@ -869,6 +869,8 @@ strong { color: var(--obsidian); }
   gap: 0.9rem;
 }
 
+.tc-cards > .tc-card { display: block; }
+
 .tc-logo {
   width: 48px;
   height: 48px;
